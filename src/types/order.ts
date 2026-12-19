@@ -1,7 +1,7 @@
 export type DeliveryZone = "inside_dhaka" | "dhaka_suburban" | "outside_dhaka";
 export type PaymentMethod = "cash_on_delivery";
 export type PaymentStatus = "pending" | "paid" | "failed";
-export type OrderStatus = "pending" | "processing" | "shipped" | "delivered" | "cancelled";
+export type OrderStatus = "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled";
 
 export interface OrderItem {
   itemType: "product" | "combo";
@@ -76,6 +76,12 @@ export interface Order {
   userId?: string;
   createdAt: string;
   updatedAt?: string;
+  statusHistory?: Array<{
+    status: OrderStatus;
+    changedBy?: string;
+    timestamp: string;
+    note?: string;
+  }>;
 }
 
 export interface CreateOrderPayload {
