@@ -4,14 +4,19 @@ import Link from "next/link";
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Clock3, Package, Star } from "lucide-react";
+import { Clock3, Package, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProductImage } from "@/components/common/product-image";
 import { ReviewForm } from "@/components/reviews/review-form";
+import { OrderStepper } from "@/components/orders/order-stepper";
 import { orderService } from "@/services/order.service";
 import { formatPrice } from "@/lib/utils";
 import { formatPreOrderDate, orderContainsPreOrder } from "@/lib/pre-order";
+import type { OrderStatus } from "@/types/order";
+
+/** Statuses that are terminal — no further changes expected, polling can stop. */
+const TERMINAL_STATUSES = new Set<OrderStatus>(["delivered", "cancelled"]);
 
 export default function OrderSuccessPage() {
   const params = useParams<{ id: string }>();
@@ -27,6 +32,16 @@ export default function OrderSuccessPage() {
     queryKey: ["order", orderId],
     queryFn: () => orderService.getById(orderId),
     enabled: Boolean(orderId),
+    // Poll every 30 seconds until terminal status so customers see admin
+    // updates without a manual refresh.
+    refetchInterval: (query) => {
+      const o = query.state.data;
+      const status: OrderStatus | undefined = o?.orderStatus ?? o?.status;
+      if (!o || (status && TERMINAL_STATUSES.has(status))) {
+        return false;
+      }
+      return 30_000;
+    },
   });
 
   if (isLoading) {
@@ -73,24 +88,36 @@ export default function OrderSuccessPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
+      {/* Header */}
       <div className="mb-8 text-center">
-        <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
-        <h1 className="mt-4 text-3xl font-semibold text-ink">
+        <h1 className="text-3xl font-semibold text-ink">
           Order confirmed
         </h1>
         <p className="mt-2 text-sm text-ink-muted">
-          Order #{order.orderNumber} - {itemCount}{" "}
+          Order #{order.orderNumber} · {itemCount}{" "}
           {itemCount === 1 ? "item" : "items"}
         </p>
         {containsPreOrder ? (
           <p className="mx-auto mt-3 max-w-md rounded-2xl bg-brand-50/70 px-4 py-3 text-sm text-ink-muted">
-            This order contains pre-order items. All items will be shipped together once the pre-order items become available.
+            This order contains pre-order items. All items will be shipped
+            together once the pre-order items become available.
           </p>
         ) : null}
       </div>
 
+      {/* Order tracking stepper */}
+      <Card className="mb-6 border-brand-100">
+        <CardContent className="px-4 py-6 sm:px-6">
+          <p className="mb-5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            Order Progress
+          </p>
+          <OrderStepper order={order} />
+        </CardContent>
+      </Card>
+
       <Card className="border-brand-100">
         <CardContent className="p-4 sm:p-6">
+          {/* Summary row */}
           <div className="grid grid-cols-1 gap-4 border-b border-border-light pb-5 sm:grid-cols-3">
             <div>
               <p className="text-xs uppercase tracking-wider text-ink-muted">
@@ -105,7 +132,7 @@ export default function OrderSuccessPage() {
                 Status
               </p>
               <p className="mt-1 text-sm font-semibold capitalize text-ink">
-                {(order.orderStatus ?? order.status ?? "pending").replace("_", " ")}
+                {orderStatus.replace("_", " ")}
               </p>
             </div>
             <div>
@@ -118,6 +145,7 @@ export default function OrderSuccessPage() {
             </div>
           </div>
 
+          {/* Items */}
           <div className="mt-6 space-y-4">
             {order.items.map((item) => (
               <div key={item.sourceId} className="flex min-w-0 items-center gap-3">
@@ -139,7 +167,8 @@ export default function OrderSuccessPage() {
                   <p className="text-xs text-ink-muted">Qty {item.quantity}</p>
                   {item.fulfillmentType === "pre_order" ? (
                     <p className="text-xs text-ink-muted">
-                      PRE-ORDER / Expected arrival: {formatPreOrderDate(item.preOrderSnapshot?.expectedArrivalDate)}
+                      PRE-ORDER / Expected arrival:{" "}
+                      {formatPreOrderDate(item.preOrderSnapshot?.expectedArrivalDate)}
                     </p>
                   ) : null}
                 </div>
@@ -153,7 +182,10 @@ export default function OrderSuccessPage() {
                       variant="outline"
                       size="sm"
                       onClick={() =>
-                        setReviewItem({ productId: item.productId as string, title: item.title })
+                        setReviewItem({
+                          productId: item.productId as string,
+                          title: item.title,
+                        })
                       }
                     >
                       <Star className="h-3.5 w-3.5" />
@@ -165,6 +197,7 @@ export default function OrderSuccessPage() {
             ))}
           </div>
 
+          {/* Delivery address */}
           <div className="mt-6 rounded-2xl bg-brand-50/50 p-4">
             <p className="text-xs uppercase tracking-wider text-ink-muted">
               Delivery address
@@ -176,7 +209,13 @@ export default function OrderSuccessPage() {
               {order.shippingAddress.phone}
             </p>
             <p className="mt-1 text-sm text-ink-muted">
-              {[order.shippingAddress.area, order.shippingAddress.district, order.shippingAddress.division].filter(Boolean).join(", ")}
+              {[
+                order.shippingAddress.area,
+                order.shippingAddress.district,
+                order.shippingAddress.division,
+              ]
+                .filter(Boolean)
+                .join(", ")}
             </p>
             <p className="mt-1 text-sm text-ink-muted">
               {order.shippingAddress.address}
@@ -188,13 +227,15 @@ export default function OrderSuccessPage() {
             ) : null}
             {order.shipping ? (
               <p className="mt-2 text-xs text-ink-muted">
-                Estimated delivery: {order.shipping.estimatedMinDays}-{order.shipping.estimatedMaxDays} business days
+                Estimated delivery: {order.shipping.estimatedMinDays}–
+                {order.shipping.estimatedMaxDays} business days
               </p>
             ) : null}
           </div>
         </CardContent>
       </Card>
 
+      {/* Action buttons */}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Button asChild>
           <Link href="/shop">Continue shopping</Link>

@@ -17,6 +17,11 @@ const STATUS_META: Record<OrderStatus, { label: string; className: string; icon:
     className: "bg-neutral-100 text-neutral-700 border-neutral-200",
     icon: <Clock3 className="h-4 w-4" />,
   },
+  confirmed: {
+    label: "Confirmed",
+    className: "bg-blue-100 text-blue-700 border-blue-200",
+    icon: <Package className="h-4 w-4" />,
+  },
   processing: {
     label: "Processing",
     className: "bg-amber-100 text-amber-700 border-amber-200",
@@ -24,7 +29,7 @@ const STATUS_META: Record<OrderStatus, { label: string; className: string; icon:
   },
   shipped: {
     label: "Shipped",
-    className: "bg-blue-100 text-blue-700 border-blue-200",
+    className: "bg-brand-100 text-brand-700 border-brand-200",
     icon: <Truck className="h-4 w-4" />,
   },
   delivered: {
@@ -34,7 +39,7 @@ const STATUS_META: Record<OrderStatus, { label: string; className: string; icon:
   },
   cancelled: {
     label: "Cancelled",
-    className: "bg-brand-100 text-brand-700 border-brand-200",
+    className: "bg-red-100 text-red-700 border-red-200",
     icon: <CircleX className="h-4 w-4" />,
   },
 };
