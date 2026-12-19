@@ -174,12 +174,19 @@ export const lookupProductBySlug = cache(async (slug: string): Promise<ProductLo
     }
   }
 
+  // A definitive 404 means the product is genuinely gone — never resurrect it
+  // from the bundled demo catalogue, or a deleted/renamed slug renders forever
+  // as a phantom duplicate-content page with its own stale canonical.
+  if (result.status === "missing") {
+    return { status: "missing" };
+  }
+
   const local = LOCAL_CATALOG_PRODUCTS.find((product) => product.slug === slug);
   if (local) {
     return { status: "found", product: local };
   }
 
-  return result.status === "missing" ? { status: "missing" } : { status: "unavailable" };
+  return { status: "unavailable" };
 });
 
 /** A single product, API first, bundled constants second. */
