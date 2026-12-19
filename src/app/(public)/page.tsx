@@ -27,6 +27,10 @@ export default function HomePage() {
           carries the sitelinks search box. */}
       <JsonLd data={generateOrganizationJsonLd()} />
       <JsonLd data={generateWebSiteJsonLd()} />
+      {/* The hero banner is admin-uploaded artwork with no DOM text, so the page
+          had no h1 at all. This carries the same line as the <title> without
+          changing the visual design. */}
+      <h1 className="sr-only">Mioralane — Premium Korean Skincare in Bangladesh</h1>
       <HeroSection />
       <Reveal>
         <PromoCarousel />
