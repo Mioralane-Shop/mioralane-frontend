@@ -12,6 +12,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ScrollProgress } from "@/components/common/scroll-progress";
 import { PromotionCampaign } from "@/components/common/promotion-campaign";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
+import { MetaPixel } from "@/components/analytics/meta-pixel";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/constants/site";
 import { getAnnouncement } from "@/lib/announcement";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo/metadata";
@@ -152,6 +153,7 @@ export default async function RootLayout({
           <QueryProvider>
             <StoreHydration />
             <GoogleAnalytics />
+            <MetaPixel />
             <ScrollProgress />
             <AnnouncementBar initial={announcement} />
             <Navbar />
