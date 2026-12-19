@@ -11,3 +11,11 @@ export const GA_MEASUREMENT_ID = "G-5C29W2DLFM";
 
 /** The official gtag.js loader for that property (the only GA script tag). */
 export const GA_SCRIPT_SRC = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+
+/**
+ * Meta Pixel — the "Mioralane Website" dataset in Events Manager
+ * (business_id 1405527762643509), created for ad conversion tracking.
+ *
+ * Mounted once from the root layout by `MetaPixel`, same as GA4 above.
+ */
+export const META_PIXEL_ID = "3837653556400920";
