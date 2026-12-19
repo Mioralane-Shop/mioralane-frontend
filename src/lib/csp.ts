@@ -89,6 +89,18 @@ export const GOOGLE_TAG_MANAGER_ORIGIN = "https://www.googletagmanager.com";
 export const GOOGLE_ANALYTICS_ORIGIN = "https://*.google-analytics.com";
 export const GOOGLE_ANALYTICS_CONNECT_ORIGIN = "https://*.analytics.google.com";
 
+/**
+ * Meta Pixel — the tag loaded by `components/analytics/meta-pixel.tsx` (ID in
+ * `constants/analytics.ts`).
+ *
+ * `connect.facebook.net` serves `fbevents.js`; the loaded script then sends
+ * events to `www.facebook.com/tr`, which is also the `<noscript>` fallback
+ * pixel's `img` host, hence the same origin in both `connect-src` and
+ * `img-src`.
+ */
+export const META_PIXEL_SCRIPT_ORIGIN = "https://connect.facebook.net";
+export const META_PIXEL_CONNECT_ORIGIN = "https://www.facebook.com";
+
 /** 16 bytes of CSPRNG output, base64 — 128 bits, standard `nonce-value` grammar. */
 const NONCE_BYTES = 16;
 
@@ -177,6 +189,7 @@ export const buildCsp = (nonce: string, options: CspOptions = {}): string => {
     GOOGLE_IDENTITY_ORIGIN,
     TURNSTILE_ORIGIN,
     GOOGLE_TAG_MANAGER_ORIGIN,
+    META_PIXEL_SCRIPT_ORIGIN,
   ];
 
   const styleSrc = [
@@ -202,7 +215,7 @@ export const buildCsp = (nonce: string, options: CspOptions = {}): string => {
     `script-src ${scriptSrc.join(" ")}`,
     `style-src ${styleSrc.join(" ")}`,
     `font-src 'self' ${FONTSHARE_FONT_ORIGIN} data:`,
-    `img-src 'self' data: blob: ${IMAGEKIT_ORIGIN} ${GOOGLE_AVATAR_ORIGIN} ${GOOGLE_ANALYTICS_ORIGIN}`,
+    `img-src 'self' data: blob: ${IMAGEKIT_ORIGIN} ${GOOGLE_AVATAR_ORIGIN} ${GOOGLE_ANALYTICS_ORIGIN} ${META_PIXEL_CONNECT_ORIGIN}`,
     `connect-src ${unique([
       "'self'",
       ...connectOrigins,
@@ -211,6 +224,7 @@ export const buildCsp = (nonce: string, options: CspOptions = {}): string => {
       GOOGLE_TAG_MANAGER_ORIGIN,
       GOOGLE_ANALYTICS_ORIGIN,
       GOOGLE_ANALYTICS_CONNECT_ORIGIN,
+      META_PIXEL_CONNECT_ORIGIN,
     ]).join(" ")}`,
     `frame-src ${GOOGLE_IDENTITY_ORIGIN} ${TURNSTILE_ORIGIN}`,
     "worker-src 'self' blob:",
