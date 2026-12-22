@@ -13,7 +13,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "Mioralane — Premium Korean Skincare in Bangladesh",
   description:
-    "Your destination for authentic Korean skincare, thoughtfully sourced from Korea and delivered across Bangladesh.",
+    "Mioralane is your destination for authentic Korean skincare, thoughtfully sourced from Korea and delivered across Bangladesh.",
   path: "/",
   // The title already carries the brand; the root template would repeat it.
   absoluteTitle: true,
