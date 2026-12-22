@@ -74,6 +74,15 @@ const LEGACY_PRODUCT_PATH = /^\/product\/([^/]+)\/?$/;
 const LEGACY_LOOKUP_TIMEOUT_MS = 2500;
 
 /**
+ * Combo slugs that were duplicated in the database and have since been merged
+ * into a single record. The old slug's URL was indexed by Google as a separate
+ * page with its own canonical, so it must 301 rather than 404.
+ */
+const LEGACY_COMBO_REDIRECTS: Readonly<Record<string, string>> = {
+  "skin1004-madagascar-centella-travel-kit": "/combo/skin1004-madagascar-centella-travel-kit-1",
+};
+
+/**
  * Where a legacy `/product/<slug>` should go, or `null` when it cannot be resolved.
  *
  * This runs in middleware rather than in the `[brand]` page because a Server
@@ -117,6 +126,13 @@ async function legacyProductTarget(slug: string): Promise<string | null> {
 
 export async function middleware(request: NextRequest): Promise<NextResponse> {
   const isDevelopment = process.env.NODE_ENV !== "production";
+
+  // Merged-duplicate combo URLs: a direct map, checked before anything else that
+  // could delay a redirect response.
+  const comboTarget = LEGACY_COMBO_REDIRECTS[request.nextUrl.pathname.replace(/^\/combo\//, "")];
+  if (comboTarget && request.nextUrl.pathname.startsWith("/combo/")) {
+    return NextResponse.redirect(new URL(comboTarget, request.url), 301);
+  }
 
   // Legacy flat product URLs first: this is the only branch that can answer with a
   // status, and it must not be delayed by the CSP work below.
